@@ -92,7 +92,7 @@ const config: Config = {
             boxShadow: "0 0 40px rgba(10, 126, 164, 0.6)",
           },
         },
-        pulse-slow: {
+        "pulse-slow": {
           "0%, 100%": { opacity: "0.7" },
           "50%": { opacity: "1" },
         },

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useRef } from 'react';
+import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { ArrowRight, Zap, BookOpen, Code2, Trophy, Sparkles } from 'lucide-react';
@@ -74,9 +74,7 @@ export default function Home() {
       <section className="relative h-screen overflow-hidden">
         {/* 3D Background Scene */}
         <div className="absolute inset-0 z-0">
-          <Suspense fallback={<div className="w-full h-full bg-gradient-to-b from-background to-card" />}>
-            <HeroScene particleCount={800} nodeCount={40} interactive={true} />
-          </Suspense>
+          <HeroScene particleCount={800} nodeCount={40} interactive={true} />
         </div>
 
         {/* Gradient Overlay */}

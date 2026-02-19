@@ -9,18 +9,25 @@ export const metadata: Metadata = {
   keywords: ["competition", "leaderboard", "agents", "battle", "ranking"],
 };
 
-export default async function CompetitionPage() {
-  const competitions = await prisma.competition.findMany({
-    where: { status: "active" },
-    include: {
-      scores: {
-        orderBy: { rank: "asc" },
-        take: 10,
-      },
-    },
-  });
+export const dynamic = "force-dynamic";
 
-  const latestCompetition = competitions[0];
+export default async function CompetitionPage() {
+  let competitions: Awaited<ReturnType<typeof prisma.competition.findMany>> = [];
+  try {
+    competitions = await prisma.competition.findMany({
+      where: { status: "active" },
+      include: {
+        scores: {
+          orderBy: { rank: "asc" },
+          take: 10,
+        },
+      },
+    });
+  } catch {
+    // DB unavailable
+  }
+
+  const latestCompetition = (competitions as Array<typeof competitions[0] & { scores: Array<{ id: string; rank: number; agentName: string; score: number }> }>)[0];
 
   return (
     <div className="min-h-screen bg-background py-12 md:py-20">
@@ -49,14 +56,13 @@ export default async function CompetitionPage() {
                     <tr className="border-b border-border bg-muted">
                       <th className="px-6 py-4 text-left text-sm font-semibold">Rank</th>
                       <th className="px-6 py-4 text-left text-sm font-semibold">Agent</th>
-                      <th className="px-6 py-4 text-left text-sm font-semibold">Author</th>
                       <th className="px-6 py-4 text-right text-sm font-semibold">Score</th>
                     </tr>
                   </thead>
                   <tbody>
                     {latestCompetition.scores.length === 0 ? (
                       <tr>
-                        <td colSpan={4} className="px-6 py-8 text-center text-muted-foreground">
+                        <td colSpan={3} className="px-6 py-8 text-center text-muted-foreground">
                           No submissions yet. Be the first!
                         </td>
                       </tr>
@@ -75,10 +81,6 @@ export default async function CompetitionPage() {
                             </div>
                           </td>
                           <td className="px-6 py-4 font-medium">{score.agentName}</td>
-                          <td className="px-6 py-4 text-muted-foreground">
-                            {latestCompetition.scores.find((s) => s.id === score.id)?.user?.name ||
-                              "Anonymous"}
-                          </td>
                           <td className="px-6 py-4 text-right font-bold text-primary">
                             {score.score.toFixed(2)}
                           </td>

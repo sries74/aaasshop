@@ -28,11 +28,10 @@ export async function generateMetadata({
   };
 }
 
+export const dynamic = "force-dynamic";
+
 export async function generateStaticParams() {
-  const rules = await prisma.rule.findMany({
-    select: { slug: true },
-  });
-  return rules.map((rule) => ({ slug: rule.slug }));
+  return [];
 }
 
 export default async function RuleDetailPage({

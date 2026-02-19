@@ -157,7 +157,7 @@ function HeroSceneComponent({
     }
 
     // Update particles
-    if (particlePointsRef.current) {
+    if (particlePointsRef.current && particlePointsRef.current.geometry.attributes.position) {
       const positions = particlePointsRef.current.geometry.attributes.position.array as Float32Array;
 
       particlesRef.current.forEach((particle, i) => {
@@ -178,7 +178,7 @@ function HeroSceneComponent({
     }
 
     // Update nodes
-    if (nodePointsRef.current) {
+    if (nodePointsRef.current && nodePointsRef.current.geometry.attributes.position) {
       const positions = nodePointsRef.current.geometry.attributes.position.array as Float32Array;
 
       nodesRef.current.forEach((node, i) => {
@@ -197,7 +197,7 @@ function HeroSceneComponent({
     }
 
     // Update line positions
-    if (linesRef.current && nodesRef.current.length > 0) {
+    if (linesRef.current && nodesRef.current.length > 0 && linesRef.current.geometry.attributes.position) {
       const linePositions = linesRef.current.geometry.attributes.position.array as Float32Array;
       let idx = 0;
 

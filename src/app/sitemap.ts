@@ -2,12 +2,21 @@ import { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [rules, skills, workflows, agents] = await Promise.all([
-    prisma.rule.findMany({ select: { slug: true, updatedAt: true } }),
-    prisma.skill.findMany({ select: { slug: true, updatedAt: true } }),
-    prisma.workflow.findMany({ select: { slug: true, updatedAt: true } }),
-    prisma.agent.findMany({ select: { slug: true, updatedAt: true } }),
-  ]);
+  let rules: { slug: string; updatedAt: Date }[] = [];
+  let skills: { slug: string; updatedAt: Date }[] = [];
+  let workflows: { slug: string; updatedAt: Date }[] = [];
+  let agents: { slug: string; updatedAt: Date }[] = [];
+
+  try {
+    [rules, skills, workflows, agents] = await Promise.all([
+      prisma.rule.findMany({ select: { slug: true, updatedAt: true } }),
+      prisma.skill.findMany({ select: { slug: true, updatedAt: true } }),
+      prisma.workflow.findMany({ select: { slug: true, updatedAt: true } }),
+      prisma.agent.findMany({ select: { slug: true, updatedAt: true } }),
+    ]);
+  } catch {
+    // DB unavailable at build time - return static routes only
+  }
 
   const baseUrl = "https://botb.cloud";
 

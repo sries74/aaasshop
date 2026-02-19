@@ -1,12 +1,28 @@
-export async function GET(request: Request) {
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { isRateLimited } from "@/lib/ratelimit";
+
+const rulesQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(10),
+});
+
+export async function GET(request: NextRequest) {
+  const ip = request.headers.get("x-forwarded-for") ?? "anonymous";
+  if (isRateLimited(ip)) {
+    return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
+  }
+
   try {
     const { searchParams } = new URL(request.url);
-    const pageParam = searchParams.get('page') || '1';
-    const limitParam = searchParams.get('limit') || '10';
-
-    // Input validation
-    const page = Math.max(1, Math.min(parseInt(pageParam) || 1, 1000));
-    const limit = Math.max(1, Math.min(parseInt(limitParam) || 10, 100));
+    const parsed = rulesQuerySchema.safeParse(Object.fromEntries(searchParams));
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid parameters", details: parsed.error.errors },
+        { status: 400 }
+      );
+    }
+    const { page, limit } = parsed.data;
 
     const mockRules = [
       {
@@ -38,7 +54,7 @@ export async function GET(request: Request) {
       },
     ];
 
-    return Response.json({
+    return NextResponse.json({
       data: mockRules,
       pagination: {
         page,
@@ -48,7 +64,7 @@ export async function GET(request: Request) {
     });
   } catch (error) {
     console.error('API Error:', error);
-    return Response.json(
+    return NextResponse.json(
       { error: 'Failed to fetch rules' },
       { status: 500 }
     );

@@ -20,14 +20,14 @@ export const authOptions: NextAuthOptions = {
     async session({ session, user }) {
       if (session.user) {
         session.user.id = user.id;
-        session.user.tier = (user as any).tier || "free";
+        session.user.tier = user.tier || "free";
       }
       return session;
     },
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
-        token.tier = (user as any).tier || "free";
+        token.tier = user.tier || "free";
       }
       return token;
     },
