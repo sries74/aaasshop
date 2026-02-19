@@ -1,0 +1,653 @@
+{
+  "metadata": {
+    "title": "OpenClaw Skills Catalog",
+    "version": "2026.2.9",
+    "generated": "2026-02-18T22:22:00Z",
+    "description": "Complete inventory of bundled and available OpenClaw skills"
+  },
+  "skillCategories": [
+    {
+      "category": "Productivity & Notes",
+      "description": "Task management, note-taking, and information organization",
+      "skills": [
+        {
+          "name": "apple-notes",
+          "emoji": "📝",
+          "os": ["darwin"],
+          "description": "Manage Apple Notes via the memo CLI on macOS",
+          "requires": {
+            "bins": ["memo"]
+          },
+          "install": [
+            {
+              "kind": "brew",
+              "formula": "antoniorodr/memo/memo",
+              "label": "Install memo via Homebrew"
+            }
+          ],
+          "useCases": [
+            "Create notes in Apple Notes",
+            "Search and view existing notes",
+            "Edit notes from terminal",
+            "Organize notes into folders"
+          ]
+        },
+        {
+          "name": "apple-reminders",
+          "emoji": "⏰",
+          "os": ["darwin"],
+          "description": "Manage Apple Reminders via remindctl CLI",
+          "requires": {
+            "bins": ["remindctl"]
+          },
+          "useCases": [
+            "Create reminders and to-do items",
+            "View reminders by date",
+            "Mark reminders as complete",
+            "Organize reminders by list"
+          ]
+        },
+        {
+          "name": "bear-notes",
+          "emoji": "🐻",
+          "os": ["darwin"],
+          "description": "Create, search, and manage Bear notes",
+          "requires": {
+            "bins": ["grizzly"]
+          },
+          "useCases": [
+            "Add notes to Bear",
+            "Search notes by tag",
+            "Organize with tags",
+            "Create markdown notes"
+          ]
+        },
+        {
+          "name": "notion",
+          "emoji": "📋",
+          "description": "Read and write to Notion databases",
+          "requires": {
+            "env": ["NOTION_API_KEY"]
+          },
+          "useCases": [
+            "Add pages to Notion",
+            "Query Notion databases",
+            "Update existing pages",
+            "Create related items"
+          ]
+        },
+        {
+          "name": "obsidian",
+          "emoji": "🧠",
+          "os": ["darwin", "linux", "win32"],
+          "description": "Integrate with Obsidian vaults",
+          "requires": {
+            "config": ["workspace"]
+          },
+          "useCases": [
+            "Create notes in Obsidian",
+            "Update existing notes",
+            "Link notes together",
+            "Manage vault structure"
+          ]
+        },
+        {
+          "name": "trello",
+          "emoji": "📌",
+          "description": "Create and manage Trello cards and lists",
+          "requires": {
+            "env": ["TRELLO_API_KEY", "TRELLO_API_TOKEN"]
+          },
+          "useCases": [
+            "Add cards to boards",
+            "Update card status",
+            "Move cards between lists",
+            "Manage board organization"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "Development & Coding",
+      "description": "Code generation, analysis, and development tools",
+      "skills": [
+        {
+          "name": "coding-agent",
+          "emoji": "💻",
+          "description": "Full coding agent capabilities with multi-file support",
+          "requires": {
+            "bins": ["node"]
+          },
+          "useCases": [
+            "Generate new code files",
+            "Fix bugs in code",
+            "Refactor code",
+            "Write tests"
+          ]
+        },
+        {
+          "name": "github",
+          "emoji": "🐙",
+          "description": "Interact with GitHub repos, issues, and PRs",
+          "requires": {
+            "env": ["GITHUB_TOKEN"]
+          },
+          "useCases": [
+            "Create issues",
+            "Open pull requests",
+            "Comment on discussions",
+            "View repo information"
+          ]
+        },
+        {
+          "name": "skill-creator",
+          "emoji": "🛠",
+          "description": "Generate and publish new OpenClaw skills",
+          "useCases": [
+            "Create new skill templates",
+            "Publish to ClawHub",
+            "Test skill locally",
+            "Document skill usage"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "Media & Content",
+      "description": "Image generation, video processing, and audio tools",
+      "skills": [
+        {
+          "name": "nano-banana-pro",
+          "emoji": "🍌",
+          "description": "Generate or edit images via Gemini 3 Pro Image",
+          "requires": {
+            "env": ["GEMINI_API_KEY"]
+          },
+          "useCases": [
+            "Generate images from text",
+            "Edit existing images",
+            "Analyze images",
+            "Create thumbnails"
+          ]
+        },
+        {
+          "name": "openai-image-gen",
+          "emoji": "🎨",
+          "description": "Generate images using OpenAI DALL-E",
+          "requires": {
+            "env": ["OPENAI_API_KEY"]
+          },
+          "useCases": [
+            "Generate images with DALL-E",
+            "Create variations",
+            "Edit images",
+            "Generate multiple versions"
+          ]
+        },
+        {
+          "name": "video-frames",
+          "emoji": "🎬",
+          "description": "Extract frames from video files",
+          "requires": {
+            "bins": ["ffmpeg"]
+          },
+          "useCases": [
+            "Extract video frames",
+            "Create thumbnails",
+            "Sample video content",
+            "Generate frame sequences"
+          ]
+        },
+        {
+          "name": "openai-whisper",
+          "emoji": "🎤",
+          "description": "Transcribe audio using OpenAI Whisper",
+          "requires": {
+            "bins": ["whisper"]
+          },
+          "useCases": [
+            "Transcribe audio files",
+            "Convert speech to text",
+            "Translate audio",
+            "Generate transcripts"
+          ]
+        },
+        {
+          "name": "sag",
+          "emoji": "🎙️",
+          "description": "Text-to-speech using ElevenLabs",
+          "requires": {
+            "env": ["ELEVENLABS_API_KEY"]
+          },
+          "useCases": [
+            "Generate voice narration",
+            "Create audio messages",
+            "Produce podcast content",
+            "Read content aloud"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "Communication & Chat",
+      "description": "Messaging platform integrations and channel management",
+      "skills": [
+        {
+          "name": "discord",
+          "emoji": "💜",
+          "description": "Discord bot integration and channel management",
+          "requires": {
+            "env": ["DISCORD_BOT_TOKEN"]
+          },
+          "useCases": [
+            "Send messages to Discord",
+            "Manage Discord servers",
+            "Respond to messages",
+            "Create embeds"
+          ]
+        },
+        {
+          "name": "slack",
+          "emoji": "🟦",
+          "description": "Slack workspace integration",
+          "requires": {
+            "env": ["SLACK_BOT_TOKEN", "SLACK_APP_TOKEN"]
+          },
+          "useCases": [
+            "Post to Slack channels",
+            "Send DMs",
+            "Create threads",
+            "Manage workflows"
+          ]
+        },
+        {
+          "name": "bluebubbles",
+          "emoji": "🫧",
+          "description": "iMessage integration via BlueBubbles",
+          "requires": {
+            "config": ["channels.bluebubbles"]
+          },
+          "useCases": [
+            "Send iMessages",
+            "Manage conversations",
+            "React to messages",
+            "Send attachments"
+          ]
+        },
+        {
+          "name": "imsg",
+          "emoji": "💬",
+          "os": ["darwin"],
+          "description": "Legacy iMessage integration",
+          "requires": {
+            "bins": ["imsg"]
+          },
+          "useCases": [
+            "Send iMessages",
+            "Manage iMessage conversations"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "Smart Home & IoT",
+      "description": "Control smart home devices and IoT systems",
+      "skills": [
+        {
+          "name": "openhue",
+          "emoji": "💡",
+          "description": "Control Philips Hue lights",
+          "requires": {
+            "bins": ["hue"]
+          },
+          "useCases": [
+            "Control light color and brightness",
+            "Create scenes",
+            "Automate lighting",
+            "Group lights"
+          ]
+        },
+        {
+          "name": "blucli",
+          "emoji": "🫐",
+          "description": "Control Bluesound/NAD players",
+          "requires": {
+            "bins": ["blu"]
+          },
+          "useCases": [
+            "Play/pause music",
+            "Control volume",
+            "Group speakers",
+            "Search music services"
+          ]
+        },
+        {
+          "name": "sonoscli",
+          "emoji": "🔊",
+          "description": "Control Sonos speakers",
+          "requires": {
+            "bins": ["sonos"]
+          },
+          "useCases": [
+            "Play music on Sonos",
+            "Control volume",
+            "Group speakers",
+            "Browse music library"
+          ]
+        },
+        {
+          "name": "eightctl",
+          "emoji": "8️⃣",
+          "description": "Control Eightcap entertainment systems",
+          "requires": {
+            "bins": ["eightctl"]
+          },
+          "useCases": [
+            "Control entertainment devices",
+            "Manage zones",
+            "Switch inputs"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "Utilities & System",
+      "description": "System utilities and helper tools",
+      "skills": [
+        {
+          "name": "tmux",
+          "emoji": "📦",
+          "description": "Terminal multiplexer integration",
+          "requires": {
+            "bins": ["tmux"]
+          },
+          "useCases": [
+            "Create tmux sessions",
+            "Send commands to panes",
+            "Split windows",
+            "Manage terminals"
+          ]
+        },
+        {
+          "name": "clawhub",
+          "emoji": "📚",
+          "description": "ClawHub skill registry management",
+          "requires": {
+            "bins": ["clawhub"]
+          },
+          "useCases": [
+            "Search skills",
+            "Install skills",
+            "Update skills",
+            "Publish skills"
+          ]
+        },
+        {
+          "name": "1password",
+          "emoji": "🔐",
+          "description": "1Password CLI integration",
+          "requires": {
+            "bins": ["op"]
+          },
+          "useCases": [
+            "Retrieve secrets",
+            "Store credentials",
+            "Manage passwords",
+            "Rotate secrets"
+          ]
+        },
+        {
+          "name": "weather",
+          "emoji": "🌤️",
+          "description": "Weather information retrieval",
+          "useCases": [
+            "Get current weather",
+            "Check forecasts",
+            "Get weather alerts",
+            "Plan by weather"
+          ]
+        },
+        {
+          "name": "camsnap",
+          "emoji": "📸",
+          "description": "Capture frames from RTSP/ONVIF cameras",
+          "requires": {
+            "bins": ["camsnap"]
+          },
+          "useCases": [
+            "Capture camera snapshots",
+            "Record video clips",
+            "Monitor motion",
+            "Access security cameras"
+          ]
+        },
+        {
+          "name": "healthcheck",
+          "emoji": "❤️",
+          "description": "System health monitoring",
+          "useCases": [
+            "Check system status",
+            "Monitor resources",
+            "Get health alerts",
+            "Performance metrics"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "Music & Entertainment",
+      "description": "Music and entertainment integration",
+      "skills": [
+        {
+          "name": "spotify-player",
+          "emoji": "🎵",
+          "description": "Control Spotify playback",
+          "requires": {
+            "env": ["SPOTIFY_CLIENT_ID", "SPOTIFY_CLIENT_SECRET"]
+          },
+          "useCases": [
+            "Play/pause tracks",
+            "Search songs",
+            "Create playlists",
+            "Control playback"
+          ]
+        },
+        {
+          "name": "songsee",
+          "emoji": "🎶",
+          "description": "Identify songs from audio",
+          "useCases": [
+            "Identify playing songs",
+            "Find song details",
+            "Discover artists",
+            "Get lyrics"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "Web & Automation",
+      "description": "Web scraping and automation tools",
+      "skills": [
+        {
+          "name": "blogwatcher",
+          "emoji": "📰",
+          "description": "Monitor blogs and RSS feeds",
+          "requires": {
+            "bins": ["blogwatcher"]
+          },
+          "useCases": [
+            "Track blog updates",
+            "Monitor RSS feeds",
+            "Discover new content",
+            "Track articles"
+          ]
+        },
+        {
+          "name": "firecrawl",
+          "emoji": "🔥",
+          "description": "Web scraping and crawling",
+          "requires": {
+            "env": ["FIRECRAWL_API_KEY"]
+          },
+          "useCases": [
+            "Scrape web content",
+            "Crawl websites",
+            "Extract structured data",
+            "Monitor web pages"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "Analytics & Tools",
+      "description": "Analytics, search, and analysis tools",
+      "skills": [
+        {
+          "name": "summarize",
+          "emoji": "📄",
+          "description": "Summarize content",
+          "useCases": [
+            "Create text summaries",
+            "Summarize articles",
+            "Generate abstracts",
+            "Condense information"
+          ]
+        },
+        {
+          "name": "model-usage",
+          "emoji": "📊",
+          "description": "Track model API usage and costs",
+          "useCases": [
+            "Monitor API usage",
+            "Track costs",
+            "View usage statistics",
+            "Budget management"
+          ]
+        },
+        {
+          "name": "gifgrep",
+          "emoji": "🎬",
+          "description": "Search and find GIFs",
+          "useCases": [
+            "Search for GIFs",
+            "Find reaction GIFs",
+            "Get image URLs",
+            "Share GIFs"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "Location & Places",
+      "description": "Location services and place information",
+      "skills": [
+        {
+          "name": "local-places",
+          "emoji": "📍",
+          "description": "Find local places and locations",
+          "useCases": [
+            "Search nearby places",
+            "Get directions",
+            "Find restaurants",
+            "Discover local services"
+          ]
+        },
+        {
+          "name": "goplaces",
+          "emoji": "🗺️",
+          "description": "GoPlaces integration for travel",
+          "useCases": [
+            "Plan trips",
+            "Find attractions",
+            "Get travel information",
+            "Book experiences"
+          ]
+        }
+      ]
+    }
+  ],
+  "skillLoadingPriority": [
+    {
+      "priority": 1,
+      "location": "~/.openclaw/workspace/skills",
+      "description": "Workspace skills (highest priority)"
+    },
+    {
+      "priority": 2,
+      "location": "~/.openclaw/skills",
+      "description": "Managed/local skills"
+    },
+    {
+      "priority": 3,
+      "location": "Bundled with OpenClaw",
+      "description": "Bundled skills (lowest priority)"
+    }
+  ],
+  "skillGatingFields": {
+    "requires": {
+      "bins": "List of command-line tools required on PATH",
+      "anyBins": "At least one of these tools must exist on PATH",
+      "env": "Environment variables that must exist (or be in config)",
+      "config": "Config keys in ~/.openclaw/openclaw.json that must be truthy"
+    },
+    "metadata": {
+      "openclaw": {
+        "emoji": "Emoji used in macOS Skills UI",
+        "os": "Platforms: darwin, linux, win32",
+        "homepage": "URL shown as Website link",
+        "primaryEnv": "Associated environment variable",
+        "always": "Always include (skip other gates)",
+        "install": "Installation instructions for macOS Skills UI"
+      }
+    }
+  },
+  "installationGuide": {
+    "cli": {
+      "command": "npm i -g clawhub",
+      "search": "clawhub search weather",
+      "install": "clawhub install weather-skill",
+      "update": "clawhub update --all",
+      "publish": "clawhub publish"
+    },
+    "interactive": {
+      "openclaw_configure": "openclaw configure --section skills",
+      "onboard": "openclaw onboard --skills"
+    }
+  },
+  "bestPractices": [
+    "Read third-party skills before enabling them",
+    "Prefer sandboxed runs for untrusted inputs",
+    "Check skill requirements (bins, env vars) before install",
+    "Update skills regularly to get bug fixes",
+    "Test new skills locally before production use",
+    "Use workspace skills for project-specific customizations",
+    "Publish useful skills to ClawHub for community benefit"
+  ],
+  "troubleshooting": {
+    "skillNotLoading": {
+      "issue": "Skill appears in list but doesn't load",
+      "checks": [
+        "Verify required binaries exist on PATH",
+        "Check required environment variables are set",
+        "Confirm config keys are present in openclaw.json",
+        "Check OS compatibility (darwin/linux/win32)",
+        "Review workspace/skills directory permissions"
+      ]
+    },
+    "skillMissing": {
+      "issue": "Expected skill is not in the list",
+      "checks": [
+        "Run 'openclaw skills list' to see all available",
+        "Check skill is enabled in config",
+        "Verify skill directory exists",
+        "Check skills.allowBundled setting",
+        "Restart gateway after installing new skills"
+      ]
+    },
+    "versionConflicts": {
+      "issue": "Multiple versions of same skill loaded",
+      "solution": "Workspace skills take priority; check ~/. openclaw/workspace/skills for duplicates"
+    }
+  }
+}

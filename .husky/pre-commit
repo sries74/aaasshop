@@ -1,0 +1,21 @@
+#!/bin/sh
+
+echo "🔍 Running pre-commit code review checks..."
+
+# TypeScript check
+echo "  → Checking TypeScript..."
+npx tsc --noEmit || exit 1
+
+# ESLint
+echo "  → Running ESLint..."
+npx eslint src/ --max-warnings 10 || exit 1
+
+# Security scan
+echo "  → Scanning for hardcoded secrets..."
+if grep -r "GITHUB_TOKEN\|API_KEY\|SECRET_KEY\|PASSWORD" src/ --include="*.ts" --include="*.tsx" 2>/dev/null; then
+  echo "  ❌ Hardcoded secrets found!"
+  exit 1
+fi
+
+echo "✅ Pre-commit checks passed!"
+echo ""

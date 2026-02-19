@@ -1,0 +1,734 @@
+{
+  "metadata": {
+    "title": "OpenClaw Tools & Features Complete Reference",
+    "version": "2026.2.9",
+    "generated": "2026-02-18T22:22:00Z",
+    "description": "Comprehensive reference guide for all major OpenClaw features, organized by category"
+  },
+  "categories": [
+    {
+      "id": "shell-system",
+      "name": "Shell & System",
+      "description": "Execute shell commands, manage processes, and control the gateway service"
+    },
+    {
+      "id": "messaging",
+      "name": "Messaging & Channels",
+      "description": "Send messages and manage interactions across chat platforms"
+    },
+    {
+      "id": "web-browser",
+      "name": "Web & Browser",
+      "description": "Search the web, fetch content, and automate browser actions"
+    },
+    {
+      "id": "files-data",
+      "name": "Files & Data",
+      "description": "Read, write, and edit files in the workspace"
+    },
+    {
+      "id": "media-vision",
+      "name": "Media & Vision",
+      "description": "Process images, video, audio, and display content"
+    },
+    {
+      "id": "memory-sessions",
+      "name": "Memory & Sessions",
+      "description": "Search memory, manage sessions, and access conversation history"
+    },
+    {
+      "id": "external-tools",
+      "name": "External Tools & Nodes",
+      "description": "Connect to external devices, nodes, and paired systems"
+    },
+    {
+      "id": "skills-ecosystem",
+      "name": "Skills Ecosystem",
+      "description": "Install, manage, and publish skills to extend capabilities"
+    },
+    {
+      "id": "automation",
+      "name": "Automation & Scheduling",
+      "description": "Schedule jobs, set reminders, and automate workflows"
+    }
+  ],
+  "tools": [
+    {
+      "id": "exec",
+      "name": "exec",
+      "category": "shell-system",
+      "summary": "Execute shell commands with optional background execution",
+      "description": "Run shell commands in the workspace with support for foreground/background execution, stdin modes, and TTY. Can target sandbox, gateway, or paired nodes.",
+      "useCases": [
+        "Running build commands (npm, cargo, go build)",
+        "Git operations (clone, commit, push)",
+        "File system operations (ls, find, mkdir)",
+        "Starting services and background jobs",
+        "Running Python/Node scripts"
+      ],
+      "example": "exec --command 'npm run build' --yieldMs 5000",
+      "parameters": {
+        "command": {
+          "type": "string",
+          "required": true,
+          "description": "Shell command to execute"
+        },
+        "workdir": {
+          "type": "string",
+          "required": false,
+          "description": "Working directory (defaults to workspace)"
+        },
+        "env": {
+          "type": "object",
+          "required": false,
+          "description": "Environment variable overrides"
+        },
+        "yieldMs": {
+          "type": "number",
+          "required": false,
+          "default": 10000,
+          "description": "Auto-background after delay (ms)"
+        },
+        "background": {
+          "type": "boolean",
+          "required": false,
+          "description": "Background immediately"
+        },
+        "timeout": {
+          "type": "number",
+          "required": false,
+          "default": 1800,
+          "description": "Kill on timeout (seconds)"
+        },
+        "pty": {
+          "type": "boolean",
+          "required": false,
+          "description": "Run in pseudo-terminal (TTY-only CLIs)"
+        },
+        "host": {
+          "type": "string",
+          "enum": ["sandbox", "gateway", "node"],
+          "default": "sandbox",
+          "description": "Where to execute"
+        }
+      },
+      "tips": [
+        "Use yieldMs to background long-running commands instead of blocking",
+        "Set pty=true for interactive CLIs (tmux, vim, Python REPL)",
+        "host=gateway requires exec approvals to be configured",
+        "env.PATH and loader overrides (LD_*/DYLD_*) are rejected for host execution",
+        "If sandboxing is off, host=sandbox runs on gateway host without approvals"
+      ]
+    },
+    {
+      "id": "process",
+      "name": "process",
+      "category": "shell-system",
+      "summary": "Manage background exec sessions (list, poll, write, kill)",
+      "description": "Control background processes spawned by exec. Includes actions: list, poll, log, write, send-keys, submit, paste, kill, clear, remove.",
+      "useCases": [
+        "Polling output from long-running builds",
+        "Sending input to interactive processes",
+        "Monitoring background services",
+        "Stopping runaway tasks"
+      ],
+      "example": "process --action poll --sessionId abc123",
+      "parameters": {
+        "action": {
+          "type": "string",
+          "required": true,
+          "enum": ["list", "poll", "log", "write", "send-keys", "submit", "paste", "kill", "clear", "remove"],
+          "description": "Process action"
+        },
+        "sessionId": {
+          "type": "string",
+          "required": false,
+          "description": "Session ID from exec call"
+        },
+        "data": {
+          "type": "string",
+          "required": false,
+          "description": "Data to write"
+        },
+        "keys": {
+          "type": "array",
+          "required": false,
+          "description": "Key tokens to send (C-c, Enter, Up, Down, etc.)"
+        },
+        "text": {
+          "type": "string",
+          "required": false,
+          "description": "Text to paste"
+        }
+      },
+      "tips": [
+        "Sessions are scoped per agent; process only sees sessions from the same agent",
+        "Use send-keys for terminal navigation: Up, Down, Enter, C-c, C-d",
+        "send-keys with 'Enter' submits the current line",
+        "paste() wraps text in bracketed mode by default"
+      ]
+    },
+    {
+      "id": "message",
+      "name": "message",
+      "category": "messaging",
+      "summary": "Send messages and channel actions across WhatsApp, Telegram, Discord, Slack, etc.",
+      "description": "Send text, media, reactions, and manage channels across multiple messaging platforms. Supports delivery to individual chats, groups, and channels.",
+      "useCases": [
+        "Sending updates to a Slack channel",
+        "Posting alerts to Discord servers",
+        "Notifying via WhatsApp or Telegram",
+        "Adding emoji reactions to messages",
+        "Broadcasting to multiple recipients"
+      ],
+      "example": "message --action send --target +1234567890 --message 'Hello from OpenClaw'",
+      "parameters": {
+        "action": {
+          "type": "string",
+          "required": true,
+          "enum": ["send", "broadcast", "react", "delete", "edit", "poll", "reactions", "read", "pin"],
+          "description": "Message action"
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["whatsapp", "telegram", "discord", "slack", "signal", "imessage", "googlechat"],
+          "description": "Target channel"
+        },
+        "target": {
+          "type": "string",
+          "required": false,
+          "description": "Channel-specific target (phone, @user, #channel, etc.)"
+        },
+        "message": {
+          "type": "string",
+          "required": false,
+          "description": "Message text"
+        },
+        "media": {
+          "type": "string",
+          "required": false,
+          "description": "Media URL or local path"
+        },
+        "emoji": {
+          "type": "string",
+          "required": false,
+          "description": "Emoji for reactions (e.g., '👍', '❤️')"
+        }
+      },
+      "tips": [
+        "Channel-specific targets need proper prefixes: channel: for Slack/Discord, user: for users",
+        "Media should be URL or file path (data: URLs not supported in message tool)",
+        "Use --json flag for structured output",
+        "WhatsApp requires QR pairing; Telegram uses bot API"
+      ]
+    },
+    {
+      "id": "web_search",
+      "name": "web_search",
+      "category": "web-browser",
+      "summary": "Search the web via Brave Search API or Perplexity",
+      "description": "Query the web and get structured results. Supports Brave Search (default) or Perplexity Sonar for AI-synthesized answers with citations.",
+      "useCases": [
+        "Looking up current information (weather, news, prices)",
+        "Research questions requiring web context",
+        "Finding documentation or API references",
+        "Getting AI-synthesized answers with sources"
+      ],
+      "example": "web_search --query 'latest Node.js features' --count 5",
+      "parameters": {
+        "query": {
+          "type": "string",
+          "required": true,
+          "description": "Search query"
+        },
+        "count": {
+          "type": "number",
+          "required": false,
+          "min": 1,
+          "max": 10,
+          "description": "Number of results (1-10)"
+        },
+        "country": {
+          "type": "string",
+          "required": false,
+          "description": "2-letter country code for region-specific results (US, DE, FR, etc.)"
+        },
+        "search_lang": {
+          "type": "string",
+          "required": false,
+          "description": "ISO language code for search results (en, de, fr, etc.)"
+        },
+        "freshness": {
+          "type": "string",
+          "required": false,
+          "description": "Brave only: pd (past day), pw (past week), pm (past month), py (past year)"
+        }
+      },
+      "tips": [
+        "Requires BRAVE_API_KEY environment variable or configured API key",
+        "Results are cached by query for 15 minutes",
+        "Brave is faster; Perplexity provides AI-synthesized answers but costs more",
+        "Use country parameter for region-specific results"
+      ]
+    },
+    {
+      "id": "web_fetch",
+      "name": "web_fetch",
+      "category": "web-browser",
+      "summary": "HTTP fetch and extract readable content from URLs",
+      "description": "Fetch a URL and extract readable content (HTML → markdown or text). Does NOT execute JavaScript, so for JS-heavy sites use the Browser tool instead.",
+      "useCases": [
+        "Extracting article text from news sites",
+        "Reading documentation pages",
+        "Fetching and parsing HTML content",
+        "Getting readable content from static websites"
+      ],
+      "example": "web_fetch --url 'https://example.com/article' --extractMode markdown",
+      "parameters": {
+        "url": {
+          "type": "string",
+          "required": true,
+          "description": "HTTP or HTTPS URL to fetch"
+        },
+        "extractMode": {
+          "type": "string",
+          "enum": ["markdown", "text"],
+          "default": "markdown",
+          "description": "Extract as markdown or plain text"
+        },
+        "maxChars": {
+          "type": "number",
+          "required": false,
+          "description": "Maximum characters to return (truncates when exceeded)"
+        }
+      },
+      "tips": [
+        "Does not execute JavaScript; use Browser tool for JS-heavy sites",
+        "Markdown extraction is better for structured content",
+        "Plain text is better for readability in chat",
+        "Enabled by default; can be disabled in config"
+      ]
+    },
+    {
+      "id": "browser",
+      "name": "browser",
+      "category": "web-browser",
+      "summary": "Control an isolated Chrome/Brave/Edge browser for automation",
+      "description": "Manage a dedicated browser profile for agent automation. Supports tab management, navigation, clicks, typing, snapshots, screenshots, and PDF export.",
+      "useCases": [
+        "Automating web forms and interactions",
+        "Taking screenshots of web pages",
+        "Checking if a site is up or changed",
+        "Logging into sites (manual via host browser)",
+        "Visual verification tasks"
+      ],
+      "example": "browser --action snapshot --profile openclaw",
+      "parameters": {
+        "action": {
+          "type": "string",
+          "required": true,
+          "enum": ["status", "start", "stop", "profiles", "tabs", "open", "focus", "close", "snapshot", "screenshot", "navigate", "console", "pdf", "upload", "dialog", "act"],
+          "description": "Browser action"
+        },
+        "profile": {
+          "type": "string",
+          "default": "openclaw",
+          "description": "Browser profile (openclaw for isolated, chrome for extension relay)"
+        },
+        "url": {
+          "type": "string",
+          "required": false,
+          "description": "URL to navigate to"
+        },
+        "ref": {
+          "type": "string",
+          "required": false,
+          "description": "UI element reference from snapshot"
+        },
+        "text": {
+          "type": "string",
+          "required": false,
+          "description": "Text to type"
+        }
+      },
+      "tips": [
+        "openclaw profile is managed and isolated; chrome profile uses system browser via extension",
+        "Always snapshot first to get UI references for clicking/typing",
+        "Manual login recommended (agent doesn't get credentials)",
+        "Sandboxed browser sessions more likely to trigger bot detection"
+      ]
+    },
+    {
+      "id": "read",
+      "name": "read",
+      "category": "files-data",
+      "summary": "Read file contents (text and images)",
+      "description": "Read text files and image files from the workspace. Supports truncation for large files via offset/limit.",
+      "useCases": [
+        "Checking configuration files",
+        "Reading code source files",
+        "Viewing image files",
+        "Inspecting logs or documentation"
+      ],
+      "example": "read --file_path 'config.json'",
+      "parameters": {
+        "file_path": {
+          "type": "string",
+          "required": true,
+          "description": "Path to file (relative or absolute)"
+        },
+        "limit": {
+          "type": "number",
+          "required": false,
+          "description": "Maximum lines to read (large files are auto-truncated)"
+        },
+        "offset": {
+          "type": "number",
+          "required": false,
+          "description": "Line number to start from (1-indexed)"
+        }
+      },
+      "tips": [
+        "Output is truncated at 2000 lines or 50KB by default",
+        "Use offset/limit for large files to read chunks",
+        "Images are sent as attachments and displayed",
+        "Relative paths are resolved against the workspace"
+      ]
+    },
+    {
+      "id": "write",
+      "name": "write",
+      "category": "files-data",
+      "summary": "Create or overwrite files in the workspace",
+      "description": "Write content to a file. Creates the file if it doesn't exist; overwrites if it does. Automatically creates parent directories.",
+      "useCases": [
+        "Creating new configuration files",
+        "Saving generated code",
+        "Writing documentation",
+        "Storing data or logs"
+      ],
+      "example": "write --file_path 'notes.md' --content '# My Notes'",
+      "parameters": {
+        "file_path": {
+          "type": "string",
+          "required": true,
+          "description": "Path to file (relative or absolute)"
+        },
+        "content": {
+          "type": "string",
+          "required": true,
+          "description": "Content to write"
+        }
+      },
+      "tips": [
+        "Overwrites existing files; create backups if needed",
+        "Parent directories are auto-created",
+        "Paths are relative to the workspace by default",
+        "Use for config, code, and documentation files"
+      ]
+    },
+    {
+      "id": "edit",
+      "name": "edit",
+      "category": "files-data",
+      "summary": "Edit files by replacing exact text",
+      "description": "Make precise edits to files by replacing exact text. The oldText must match exactly (including whitespace). Better than write for surgical changes.",
+      "useCases": [
+        "Modifying specific lines in code",
+        "Updating configuration values",
+        "Fixing bugs in files",
+        "Changing documentation sections"
+      ],
+      "example": "edit --file_path 'config.js' --oldText 'debug: false' --newText 'debug: true'",
+      "parameters": {
+        "file_path": {
+          "type": "string",
+          "required": true,
+          "description": "Path to file"
+        },
+        "oldText": {
+          "type": "string",
+          "required": true,
+          "description": "Exact text to find and replace (must match exactly)"
+        },
+        "newText": {
+          "type": "string",
+          "required": true,
+          "description": "New text to replace with"
+        }
+      },
+      "tips": [
+        "oldText must match exactly, including all whitespace",
+        "Use single or multi-line text as needed",
+        "For large multi-file changes, consider apply_patch tool",
+        "Test replacement strings carefully before applying"
+      ]
+    },
+    {
+      "id": "image",
+      "name": "image",
+      "category": "media-vision",
+      "summary": "Analyze images with a vision model",
+      "description": "Use a vision model to understand and analyze image content. Only use when the image was NOT already provided in the user's message.",
+      "useCases": [
+        "Identifying objects in screenshots",
+        "Reading text from images (OCR)",
+        "Analyzing charts and diagrams",
+        "Describing visual content for accessibility"
+      ],
+      "example": "image --image '/path/to/screenshot.png' --prompt 'What buttons are visible?'",
+      "parameters": {
+        "image": {
+          "type": "string",
+          "required": true,
+          "description": "Image file path or data: URL"
+        },
+        "prompt": {
+          "type": "string",
+          "required": false,
+          "description": "Question or instruction for the vision model"
+        },
+        "model": {
+          "type": "string",
+          "required": false,
+          "description": "Vision model to use (defaults to configured model)"
+        }
+      },
+      "tips": [
+        "Only use when image wasn't already provided by user",
+        "Images provided in chat are automatically visible without this tool",
+        "Can analyze screenshots, diagrams, photos, and charts",
+        "Results depend on model capabilities"
+      ]
+    },
+    {
+      "id": "canvas",
+      "name": "canvas",
+      "category": "media-vision",
+      "summary": "Present HTML content on connected nodes (Mac, iOS, Android)",
+      "description": "Display HTML/CSS/JS content on connected device canvases. Supports games, visualizations, dashboards, and interactive demos.",
+      "useCases": [
+        "Displaying visualizations and dashboards",
+        "Rendering games and interactive demos",
+        "Showing real-time data visualizations",
+        "Presenting HTML content on mobile devices"
+      ],
+      "example": "canvas --action present --url 'http://localhost:18793/canvas/demo.html'",
+      "parameters": {
+        "action": {
+          "type": "string",
+          "required": true,
+          "enum": ["present", "hide", "navigate", "eval", "snapshot", "a2ui_push", "a2ui_reset"],
+          "description": "Canvas action"
+        },
+        "url": {
+          "type": "string",
+          "required": false,
+          "description": "URL to display on canvas"
+        },
+        "javaScript": {
+          "type": "string",
+          "required": false,
+          "description": "JavaScript code to evaluate"
+        },
+        "width": {
+          "type": "number",
+          "required": false,
+          "description": "Canvas width (px)"
+        },
+        "height": {
+          "type": "number",
+          "required": false,
+          "description": "Canvas height (px)"
+        }
+      },
+      "tips": [
+        "Canvas host server binds based on gateway.bind setting",
+        "Tailscale integration: URLs use Tailscale hostname when bound to tailnet",
+        "Mobile nodes receive URLs via bridge, not localhost",
+        "HTML files should live in canvas host root directory"
+      ]
+    },
+    {
+      "id": "nodes",
+      "name": "nodes",
+      "category": "external-tools",
+      "summary": "List, approve, and invoke paired nodes (cameras, macOS, Android, etc.)",
+      "description": "Manage paired devices and invoke node capabilities like camera snapshots, screen recording, and location.",
+      "useCases": [
+        "Taking camera snapshots from paired devices",
+        "Recording screen activity on remote machines",
+        "Getting location data from mobile devices",
+        "Invoking commands on node hosts"
+      ],
+      "example": "nodes --action status --connected",
+      "parameters": {
+        "action": {
+          "type": "string",
+          "required": true,
+          "enum": ["status", "describe", "pending", "approve", "reject", "notify", "camera_snap", "camera_list", "camera_clip", "screen_record", "location_get", "run", "invoke"],
+          "description": "Node action"
+        },
+        "node": {
+          "type": "string",
+          "required": false,
+          "description": "Node id/name"
+        },
+        "command": {
+          "type": "array",
+          "required": false,
+          "description": "Command to run"
+        },
+        "facing": {
+          "type": "string",
+          "enum": ["front", "back", "both"],
+          "required": false,
+          "description": "Camera facing direction"
+        }
+      },
+      "tips": [
+        "Nodes require pairing first (via QR code in macOS app or mobile setup)",
+        "Use --connected to only show currently online nodes",
+        "camera_snap captures a single frame; camera_clip records video",
+        "Exec approvals apply when running commands on nodes"
+      ]
+    },
+    {
+      "id": "memory_search",
+      "name": "memory_search",
+      "category": "memory-sessions",
+      "summary": "Search memory and conversation history",
+      "description": "Query stored memories and previous conversations to recall context.",
+      "useCases": [
+        "Finding past decisions or context",
+        "Recalling previous conversations",
+        "Looking up stored information",
+        "Accessing long-term memories"
+      ],
+      "example": "memory_search --query 'project deadline'",
+      "parameters": {
+        "query": {
+          "type": "string",
+          "required": true,
+          "description": "Search query"
+        }
+      },
+      "tips": [
+        "Uses vector search for semantic matching",
+        "Searches across all stored sessions and memories",
+        "Results ranked by relevance"
+      ]
+    },
+    {
+      "id": "clawhub",
+      "name": "clawhub",
+      "category": "skills-ecosystem",
+      "summary": "Search, install, update, and publish skills to ClawHub registry",
+      "description": "Interact with the public ClawHub skills registry. Install skills into your workspace, update to new versions, and publish your own skills.",
+      "useCases": [
+        "Discovering new capabilities via skill search",
+        "Installing skills from the public registry",
+        "Keeping installed skills updated",
+        "Publishing custom skills for team or public use"
+      ],
+      "example": "clawhub install weather-skill",
+      "parameters": {
+        "action": {
+          "type": "string",
+          "required": true,
+          "enum": ["search", "install", "update", "sync", "publish"],
+          "description": "ClawHub action"
+        },
+        "query": {
+          "type": "string",
+          "required": false,
+          "description": "Search query for skill discovery"
+        },
+        "skill": {
+          "type": "string",
+          "required": false,
+          "description": "Skill slug to install"
+        }
+      },
+      "tips": [
+        "Skills install to workspace by default: ~/.openclaw/workspace/skills/",
+        "Use clawhub search to find skills by name or tags",
+        "Update all skills at once: clawhub update --all",
+        "Publish adds skill to public registry for sharing"
+      ]
+    },
+    {
+      "id": "cron",
+      "name": "cron",
+      "category": "automation",
+      "summary": "Schedule jobs and set reminders with the Gateway scheduler",
+      "description": "Create recurring or one-shot scheduled tasks. Jobs can run in the main session or as isolated agent turns with optional delivery to chat.",
+      "useCases": [
+        "Daily morning briefings or summaries",
+        "Scheduled backups or maintenance",
+        "Reminders and notifications",
+        "Recurring report generation"
+      ],
+      "example": "cron add --name 'Morning Brief' --cron '0 7 * * *' --message 'Summarize overnight updates'",
+      "parameters": {
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "Job name"
+        },
+        "schedule": {
+          "type": "object",
+          "required": true,
+          "description": "Schedule config (kind: at/every/cron, value depends on kind)"
+        },
+        "message": {
+          "type": "string",
+          "required": false,
+          "description": "Message to send when job runs"
+        },
+        "channel": {
+          "type": "string",
+          "required": false,
+          "description": "Delivery channel (whatsapp, slack, discord, etc.)"
+        }
+      },
+      "tips": [
+        "One-shot jobs (at) auto-delete after success by default",
+        "Main session jobs enqueue system events; isolated jobs run dedicated agent turns",
+        "Cron jobs persist in ~/.openclaw/cron/jobs.json",
+        "Use wakeMode to control timing: now (immediate) or next-heartbeat"
+      ]
+    },
+    {
+      "id": "tts",
+      "name": "tts",
+      "category": "media-vision",
+      "summary": "Convert text to speech",
+      "description": "Convert text to audio files and return a MEDIA: path for playback.",
+      "useCases": [
+        "Creating audio versions of text",
+        "Generating spoken notifications",
+        "Creating voice messages",
+        "Accessibility features (reading content aloud)"
+      ],
+      "example": "tts --text 'Hello, this is a test message'",
+      "parameters": {
+        "text": {
+          "type": "string",
+          "required": true,
+          "description": "Text to convert to speech"
+        },
+        "channel": {
+          "type": "string",
+          "required": false,
+          "description": "Optional channel id for output format (e.g., telegram)"
+        }
+      },
+      "tips": [
+        "Returns MEDIA: path for direct playback",
+        "Configure preferred voices in OpenClaw config",
+        "Supports multiple voice options (Nova, Stella, etc.)"
+      ]
+    }
+  ]
+}

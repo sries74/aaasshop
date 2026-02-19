@@ -1,0 +1,59 @@
+name: Gateway Health Check
+
+on:
+  push:
+    branches: [main, develop]
+  schedule:
+    # Run every 5 minutes
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  gateway-health-check:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Run gateway health check
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          # Setup SSH
+          mkdir -p ~/.ssh
+          echo "$VPS_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H $VPS_HOST >> ~/.ssh/known_hosts 2>/dev/null
+          
+          # Run health check
+          ssh -i ~/.ssh/id_ed25519 "$VPS_USER@$VPS_HOST" \
+            "bash ~/gateway-health-check.sh || exit 1"
+      
+      - name: Report Status
+        if: success()
+        run: |
+          echo "✅ Gateway is healthy and ready for deployment"
+      
+      - name: Alert on Failure
+        if: failure()
+        run: |
+          echo "❌ Gateway health check failed"
+          echo "Action: SSH into VPS and run: openclaw gateway status"
+          exit 1
+
+  notification:
+    runs-on: ubuntu-latest
+    needs: gateway-health-check
+    if: always()
+    
+    steps:
+      - name: Notify on Success
+        if: success()
+        run: echo "✅ Gateway check passed - deployment is safe"
+      
+      - name: Notify on Failure
+        if: failure()
+        run: echo "⚠️ Gateway check failed - investigate before deploying"
